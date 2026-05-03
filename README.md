@@ -59,7 +59,7 @@ Our approach formulates segmentation as a **continuous spatial field inference p
 ## Key Features
 
 - ✅ Continuous vector field formulation (no clustering required)  
-- ✅ Works on both **2D and 3D spatial transcriptomics**  
+- ✅ Works on both **2D** and **3D spatial transcriptomics**  
 - ✅ Handles **irregular geometries and variable densities**  
 - ✅ Scalable via **tiling and parallelization**  
 - ✅ Reduces:
