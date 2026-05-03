@@ -1,4 +1,4 @@
-Learning continuous spatial transcriptomics vector fields for accurate, scalable, deep cell segmentation <img src="gaf/figures/Rubicon.jpg" width="110px" align="right" />
+Learning continuous spatial transcriptomics vector fields for accurate, scalable, deep cell segmentation <img src="gaf/figures/Rubicon.jpg" width="100px" align="right" />
 ===========
 
 This repository contains the code and supplementary materials for the paper:
