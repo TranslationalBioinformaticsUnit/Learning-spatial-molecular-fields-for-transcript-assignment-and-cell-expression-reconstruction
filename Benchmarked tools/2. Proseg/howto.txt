@@ -1,0 +1,37 @@
+------------------------------------
+
+# Slurm array for Baysor tiles (CPU recommended)
+sbatch slurm_baysor_infer_array.sh
+
+------------------------------------
+
+# Merge + global transcript assignments (same as your ML pipeline)
+python merge_tiles.py \
+  --tiles_json tiles.json \
+  --tiles_root output_baysor/tiles \
+  --out_parquet output_baysor/tile_local_to_global.parquet \
+  --iou_thr 0.05 --min_overlap_vox 8
+
+------------------------------------
+
+python build_global_assignments.py \
+  --tiles_root output_baysor/tiles \
+  --mapping_parquet output_baysor/tile_local_to_global.parquet \
+  --out_parquet output_baysor/transcript_assignments_global.parquet
+
+------------------------------------
+
+python viz_tile_outputs.py \
+  --tiles_root output_baysor/tiles \
+  --tile_id 500 \
+  --out_dir output/viz \
+  --max_slices 64 \
+  --max_cells 10000
+
+# Whole-dataset PNG (global view)
+python viz_global_segmentation.py \
+  --in_parquet output_baysor/transcript_assignments_global.parquet \
+  --out_png output_baysor/global_segmentation_xy.png \
+  --max_points 5000000
+
+------------------------------------

@@ -1,0 +1,10 @@
+python evaluation_biology_2.py \
+  --eval_dir ../downstream_task1/full_main_evaluation_biology/prostate_p1 \
+  --out_prefix prostate_p1_immune_exclusion \
+  --near_dist 200 \
+  --far_min_dist 500 \
+  --far_max_dist 1200 \
+  --n_boot 500 \
+  --n_perm 500 \
+  --roi_size 2500 \
+  --seed 0

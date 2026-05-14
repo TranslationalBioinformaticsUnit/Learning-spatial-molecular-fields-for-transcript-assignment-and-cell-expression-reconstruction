@@ -1,0 +1,14 @@
+python benchmark_segmentation_no_reference.py \
+  --raw_tx_path ../downstream_task1/datasets/HumanLiverCancerPatient1_detected_transcripts.csv \
+  --method OurMethod_baseline ../downstream_task1/scale_cellseg/output_liver_dataset/transcript_assignments_global.filtered.parquet \
+  --method OurMethod_p_ft ../downstream_task1/preTrainModel_cellseg/output_p_ft_liver_dataset/transcript_assignments_global.filtered.parquet \
+  --method OurMethod_p_zs ../downstream_task1/preTrainModel_cellseg/output_p_zs_liver_dataset/transcript_assignments_global.filtered.parquet \
+  --method Baysor ../downstream_task1/scale_baysor/output_baysor_liver_dataset/transcript_assignments_global.parquet \
+  --method Proseg ../downstream_task1/scale_proseg/output_proseg_liver_dataset/transcript_assignments_global.parquet \
+  --out_dir ../downstream_task1/EVALUATION_BENCHMARK_NOREF_liver_pretrainComp_dataset \
+  --max_purity_transcripts 2000000 \
+  --max_boundary_transcripts 2000000 \
+  --expected_cell_count 994000 \
+  --ratio_plot_clip_pct 0.99 \
+  --ratio_expected_floor 1e-3 \
+  --purity_expected_floor 0.05

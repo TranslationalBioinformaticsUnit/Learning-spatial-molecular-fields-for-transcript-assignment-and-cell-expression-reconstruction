@@ -1,0 +1,10 @@
+python DOWNSTREAM_MODEL_EVALUATION.py \
+  --out_dir /ibex/scratch/projects/c2169/Xabier/diffusion/current_model/downstream_task1/DOWNSTREAM_MODEL_EVALUATION \
+  --tool our_model=../downstream_task1/scale_cellseg/output_brain_1_dataset/transcript_assignments_global.filtered.parquet \
+  --tool baysor=../downstream_task1/scale_baysor/output_baysor_brain_1_dataset/transcript_assignments_global.parquet \
+  --tool proseg=../downstream_task1/scale_proseg/output_proseg_brain_1_dataset/transcript_assignments_global.parquet \
+  --top_genes_svg 200 \
+  --min_tx_svg 100 \
+  --bin_xy 20 \
+  --neighbor_k 8 \
+  --seed 0

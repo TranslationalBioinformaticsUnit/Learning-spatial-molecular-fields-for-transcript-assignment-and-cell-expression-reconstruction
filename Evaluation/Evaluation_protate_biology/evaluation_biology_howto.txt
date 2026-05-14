@@ -1,0 +1,12 @@
+python evaluation_biology.py \
+  --out_dir ../downstream_task1/full_main_evaluation_biology/prostate_p1 \
+  --tool our_model=../downstream_task1/scale_cellseg/output_prostate_1_dataset/transcript_assignments_global.filtered.parquet \
+  --tool baysor=../downstream_task1/scale_baysor/output_baysor_prostate_1_dataset/transcript_assignments_global.parquet \
+  --tool proseg=../downstream_task1/scale_proseg/output_proseg_prostate_1_dataset/transcript_assignments_global.parquet \
+  --min_tx_cell 35 \
+  --scoring aucell \
+  --neighbor_k 10 \
+  --lr_neighbor_k 10 \
+  --niche_neighbor_k 15 \
+  --bin_xy 250 \
+  --seed 0

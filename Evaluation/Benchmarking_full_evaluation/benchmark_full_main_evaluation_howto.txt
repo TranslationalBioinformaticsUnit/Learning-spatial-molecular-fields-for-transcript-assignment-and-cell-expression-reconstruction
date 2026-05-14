@@ -1,0 +1,17 @@
+python benchmark_full_main_evaluation.py \
+  --dataset "Colon-P1=../downstream_task1/full_main_evaluation/colon_1" \
+  --dataset "Lung-P1=../downstream_task1/full_main_evaluation/lung_1" \
+  --dataset "Prostate-P1=../downstream_task1/full_main_evaluation/prostate_1" \
+  --dataset "Brain-R1=../downstream_task1/full_main_evaluation/brain_1" \
+  --dataset "Brain-R2=../downstream_task1/full_main_evaluation/brain_2" \
+  --dataset "Brain-R3=../downstream_task1/full_main_evaluation/brain_3" \
+  --dataset "Prostate-P2=../downstream_task1/full_main_evaluation/prostate_2" \
+  --dataset "Liver-P1=../downstream_task1/full_main_evaluation/liver_1" \
+  --dataset "kidney-P1-2D=../downstream_task1/full_main_evaluation/kidney_1" \
+  --dataset "Stomach-P1-2D=../downstream_task1/full_main_evaluation/stomach_1" \
+  --out_dir ../downstream_task1/full_main_evaluation/MAIN_BENCHMARK_RESULTS
+
+
+# Not generated yet
+--dataset "Liver-P1=..downstream_task1/full_main_evaluation/liver_1" \
+--dataset "Prostate-P2=../downstream_task1/full_main_evaluation/prostate_2" \

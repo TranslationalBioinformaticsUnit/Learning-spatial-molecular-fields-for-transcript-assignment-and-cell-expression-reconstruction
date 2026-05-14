@@ -1,0 +1,108 @@
+------------------------------------
+
+Datasets
+3D
+--in_csv ../HumanProstateCancerPatient1_detected_transcripts.csv \
+--in_csv ../datasets_mouse_brain_map_BrainReceptorShowcase_Slice1_Replicate1_detected_transcripts_S1R1.csv \
+--in_csv ../HumanLungCancerPatient1_detected_transcripts.csv \
+--in_csv ../HumanColonCancerPatient1_detected_transcripts.csv \
+--in_csv ../datasets_mouse_brain_map_BrainReceptorShowcase_Slice1_Replicate2_detected_transcripts_S1R2.csv \
+--in_csv ../datasets_mouse_brain_map_BrainReceptorShowcase_Slice1_Replicate3_detected_transcripts_S1R3.csv \
+--in_csv ../HumanProstateCancerPatient2_detected_transcripts.csv \
+--in_csv ../HumanLiverCancerPatient1_detected_transcripts.csv \
+2D
+--in_csv ../cosmx_stomach_tx_file_fov1_modified.csv \
+--in_csv ../xenium_kidney_transcripts_scs_formated_full_modified.csv \
+
+------------------------------------
+
+Full best-practice runbook
+Step A — Create tiles (skip empties)
+python make_tiles.py \
+  --in_csv ../HumanLiverCancerPatient1_detected_transcripts.csv \
+  --out_json tiles.json \
+  --x_col global_x --y_col global_y --z_col global_z --gene_col gene \
+  --tile_xy 250.0 --halo_xy 60.0 --halo_z 2.0 \
+  --min_halo_transcripts 500
+
+------------------------------------
+
+Step B — Train once on representative tiles
+sbatch slurm_train.sh
+
+------------------------------------
+
+# After you create tiles.json, set the array correctly:
+import json
+print(len(json.load(open("tiles.json"))["tiles"]))
+
+Then update:
+#SBATCH --array=0-(1748-1)
+
+------------------------------------
+Step C.1 - generate inference cache for tiles
+
+python cache_infer_tiles.py \
+  --tiles_json tiles.json \
+  --out_dir infer_cache
+
+Step C.2 — Infer tiles in parallel
+
+Update #SBATCH --array, then:
+sbatch slurm_infer_array.sh
+
+# Check how many jobs launched
+squeue -u $USER -h | wc -l
+
+------------------------------------
+
+Step D — Merge to global ids 
+
+python merge_tiles.py \
+  --tiles_json tiles.json \
+  --tiles_root output/tiles \
+  --out_parquet output/tile_local_to_global.parquet \
+  --iou_thr 0.05 --min_overlap_vox 8
+
+------------------------------------
+
+Step E — Final transcript assignments
+
+python build_global_assignments.py \
+  --tiles_root output/tiles \
+  --mapping_parquet output/tile_local_to_global.parquet \
+  --out_parquet output/transcript_assignments_global.parquet
+
+------------------------------------
+
+Step E2 - Remove noise cells with no enough transcripts (confeti)
+
+python filter_global_cells_by_transcripts.py \
+  --in_assignments output/transcript_assignments_global.parquet \
+  --min_transcripts 25 \
+  --out_keep_ids output/keep_global_cell_ids.npy \
+  --out_filtered output/transcript_assignments_global.filtered.parquet
+
+------------------------------------
+
+Step F — Visualizations
+
+python viz_tile_outputs.py \
+  --tiles_root output/tiles \
+  --tile_id 500 \
+  --out_dir output/viz \
+  --max_slices 64 \
+  --max_cells 10000 \
+  --mapping_parquet output/tile_local_to_global.parquet \
+  --keep_ids_npy output/keep_global_cell_ids.npy
+
+python viz_global_segmentation.py \
+  --in_parquet output/transcript_assignments_global.filtered.parquet \
+  --out_png output/global_segmentation_xy_z0.png \
+  --z_eq 0 \
+  --max_points 5000000
+
+
+
+
+
