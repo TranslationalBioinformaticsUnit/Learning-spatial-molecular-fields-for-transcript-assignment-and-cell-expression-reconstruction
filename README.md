@@ -153,9 +153,10 @@ Pretrained models:
 
 The method operates in a **broad high-performance regime**, reducing sensitivity to tuning.
 
-## Installation
-
 ## Usage
+All codes to run Rubicon and the evaluation framework are provided in this Github repository.
+
+Pretrain model is also provided in this Github repository.
 
 ## Contributing
 Contributions to improve this repository are welcome! If you have suggestions or improvements, please open an issue or submit a pull request.
