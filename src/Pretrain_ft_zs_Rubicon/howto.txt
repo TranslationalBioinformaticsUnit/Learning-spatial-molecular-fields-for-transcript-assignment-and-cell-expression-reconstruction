@@ -1,0 +1,112 @@
+RUBICON - shared pretraining, source-only (zero-shot) inference and target fine-tuning
+======================================================================================
+
+INSTALL
+-------
+    conda create -n rubicon python=3.12
+    conda activate rubicon
+    pip install -r requirements.txt
+
+QUICK TEST (synthetic data, a few minutes on CPU)
+-------------------------------------------------
+    export RUBICON_WORKDIR=$PWD/work_toy
+    python examples/make_toy_data.py $RUBICON_WORKDIR
+    bash 1_prepare.sh toy_a
+    bash 1_prepare.sh toy_b
+    bash pretrain.sh                    # shared model from toy_a
+    bash zero_shot.sh toy_b 2
+    bash finetune.sh toy_b 2
+
+INPUT
+-----
+One CSV per sample, one row per detected transcript:
+    global_x, global_y   position (any unit; give microns per unit in the config)
+    global_z             z plane / position (use 0 for 2D data)
+    gene                 gene name; names starting with "Blank" are ignored
+    MIDCounts            optional, molecules per row (default 1)
+
+Work directory (anywhere; export RUBICON_WORKDIR or run the scripts from inside it):
+    configs/datasets.json      copy configs/datasets.example.json and edit it
+        id                     short name used in all commands
+        raw_path               absolute path of the CSV
+        xy_um_per_source_unit  1.0 if x/y are already microns
+        pretraining_source     true only for samples used to train the shared model
+
+A) USE THE PROVIDED PRETRAINED MODEL (no pretraining needed)
+------------------------------------------------------------
+weights/shared_seed0/model.pt is the shared model of the paper (983 genes; trained on human prostate P1,
+mouse brain replicate 1, human lung P1 and human colon P1).
+
+    bash 1_prepare.sh mysample
+    bash zero_shot.sh mysample 2        # no weight updates
+    bash finetune.sh mysample 2         # adapts to your RNA, then segments
+
+Genes are matched by exact name. Genes the shared model does not know keep their positions and counts but
+add no gene information, so check the overlap first (human/mouse names differ in capitalisation):
+    python check_gene_overlap.py --dataset mysample
+
+B) GENERATE YOUR OWN SHARED MODEL
+---------------------------------
+1) In configs/datasets.json set "pretraining_source": true for the source samples and false for targets.
+2) bash 1_prepare.sh <each source sample>
+3) bash pretrain.sh                     # -> models/pretrain/shared/seed0/model.pt
+4) zero_shot.sh / finetune.sh now use your model automatically.
+   (SHARED_CKPT=/path/model.pt forces a specific checkpoint.)
+Do not include your test sample among the sources.
+
+Vocabulary of the shared model = genes of all source samples plus the genes of the teacher crops.
+Fine-tuned models are stored in models/finetune/<sample>/seed0/. Zero-shot and fine-tuned results are
+written separately (results/zero_shot*, results/finetune*).
+
+OUTPUT
+------
+transcript_assignments_global.parquet : one row per non-blank transcript with
+    source_row      row number in your input CSV
+    global_cell_id  predicted cell (0 = unassigned)
+    x_um, y_um, z_um, gene, occupancy, center_likelihood, offset_*_um
+COMPLETE.json       : assigned fraction, number of cells, stitching statistics
+Cells with fewer than 25 molecules are discarded.
+
+OPTIONAL: USING IMAGES TO IMPROVE / CHANGE THE SEGMENTATION
+-----------------------------------------------------------
+Images are NOT needed. Default segmentation uses RNA only; skip this section to run without them.
+
+If you have registered DAPI (and optionally membrane) images, cellpose cyto3 proposes cell centers from
+them. These centers replace the field peaks as seeds; Rubicon's occupancy and offset fields still decide
+which transcripts belong to each cell. The network is not retrained.
+
+1) Install the image environment (once):
+       conda create -n rubicon-img python=3.10
+       conda activate rubicon-img
+       pip install -r requirements-image.txt
+       export CELLPOSE_PYTHON=$(which python)
+       conda activate rubicon
+2) Copy configs/image_config.example.json and edit it:
+       micron_to_image_pixel  3x3 affine from RNA microns to image pixels (MERSCOPE:
+                              images/micron_to_mosaic_pixel_transform.csv)
+       channels               2D TIFFs of one z plane; the FIRST must be DAPI, the others
+                              membrane/cytoplasm stains. DAPI alone is allowed.
+       registration_verified  set to true only after checking that RNA and image overlap
+3) Run the RNA-only 2.5D segmentation, then the image step (same SHARDS in both):
+       bash zero_shot.sh mysample 2.5        # or finetune.sh
+       bash image_assisted.sh mysample image_config.json zero_shot   # or finetune
+4) Results:
+       results/image_assisted/zero_shot/mysample/seed0/   RNA + image seeds
+       results/image_only/zero_shot/mysample/seed0/       cellpose masks alone (control)
+   Compare with results/zero_shot/mysample/seed0/ (RNA only).
+
+Image assistance changes the trade-off (for example fewer, larger cells and a different assigned
+fraction); check it on your data instead of assuming it is better.
+
+NOTES
+-----
+* Paper settings: seed 0, one pass over all tiles + one occupancy calibration pass, CPU, 4 threads.
+  Retraining on other hardware or library versions will not give bit-identical weights.
+* Large samples: set SHARDS and JOBS (each shard uses about 4 CPUs and 12-20 GB), e.g.
+      SHARDS=32 JOBS=8 bash segment.sh mysample 2
+  Re-running skips tiles already finished. Use the same SHARDS for all steps of one result.
+  Training is a single process. Stitching a large sample can need 64 GB or more.
+* Slurm: bash submit_slurm.sh <script.sh> <args...>  (CPUS, MEM, TIME environment variables).
+* Training teachers: assets/teachers/ holds the 15 automatic cyto3 staining crops (human lung, no manual
+  masks) used for the paper. To build your own: python make_staining_teachers.py --crops DIR --output OUT
+  (images must be 0.108 um/pixel), then pass --teachers OUT to train_model.py.

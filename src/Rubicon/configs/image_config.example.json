@@ -1,0 +1,38 @@
+{
+  "registration_verified": true,
+  "micron_to_image_pixel": [
+    [
+      9.2594,
+      0.0,
+      1185.18
+    ],
+    [
+      0.0,
+      9.2593,
+      444.42
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "channels": [
+    {
+      "channel": "DAPI",
+      "path": "/path/to/mosaic_DAPI_z3.tif"
+    },
+    {
+      "channel": "Cellbound1",
+      "path": "/path/to/mosaic_Cellbound1_z3.tif"
+    },
+    {
+      "channel": "Cellbound2",
+      "path": "/path/to/mosaic_Cellbound2_z3.tif"
+    },
+    {
+      "channel": "Cellbound3",
+      "path": "/path/to/mosaic_Cellbound3_z3.tif"
+    }
+  ]
+}

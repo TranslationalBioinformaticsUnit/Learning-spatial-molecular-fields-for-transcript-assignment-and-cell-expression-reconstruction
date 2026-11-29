@@ -1,0 +1,8 @@
+numpy>=1.24
+pandas>=2.0
+polars>=1.8
+pyarrow>=14
+torch>=2.4
+scipy>=1.10
+scikit-image>=0.22
+tifffile>=2023.7

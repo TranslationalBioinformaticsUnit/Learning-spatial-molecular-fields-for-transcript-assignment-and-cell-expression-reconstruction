@@ -1,0 +1,11 @@
+# Optional: only for image-assisted segmentation or for building new staining teachers.
+# A separate environment is recommended.
+cellpose==3.0.7
+numpy<2
+polars>=1.8
+pandas>=2.0
+pyarrow>=14
+torch>=2.4
+scipy>=1.10
+scikit-image>=0.22
+tifffile>=2023.7

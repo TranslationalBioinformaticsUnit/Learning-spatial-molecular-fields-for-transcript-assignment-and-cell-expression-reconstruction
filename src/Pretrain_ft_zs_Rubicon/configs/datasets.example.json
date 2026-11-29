@@ -1,0 +1,9 @@
+[
+  {
+    "id": "mysample",
+    "raw_path": "/path/to/detected_transcripts.csv",
+    "platform": "MERFISH",
+    "pretraining_source": false,
+    "xy_um_per_source_unit": 1.0
+  }
+]
